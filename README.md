@@ -3,6 +3,9 @@
 **Built and maintained by Kushar Raj Kashyap**
 
 TransitIQ explores published bus timetables. Choose a route, boarding stop, date and time to see the next scheduled buses, how long until the first one, and how regularly the timetable spaces departures. TransitIQ uses the official Delhi Transport Stack feed when installed, with an independently sourced historical sample available for offline tests. [Dataset downloads and provenance](docs/DELHI_CURRENT_DATA.md)
+[Open the live TransitIQ dashboard](https://transitiq-j8o0.onrender.com)
+
+TransitIQ explores published bus timetables. Choose a route, boarding stop, date and time to see the next scheduled buses, how long until the first one, and how regularly the timetable spaces departures. TransitIQ uses the official Delhi Transport Stack feed when installed, with an independently sourced historical sample available for offline tests. [Dataset downloads and provenance](docs/DELHI_CURRENT_DATA.md)
 
 ![TransitIQ using the official Delhi feed for route 159UP, with an 08:04 departure and a four-minute scheduled wait](docs/screenshots/dashboard.png)
 
