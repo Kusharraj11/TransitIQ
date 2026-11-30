@@ -1,0 +1,21 @@
+Feed: delhi-buses.zip (Asia/Kolkata)
+Calendar: 2025-01-01 through 2040-01-01
+Routes: 2574; trips: 80357; stops: 6862
+Stop times: 2737136 usable / 2737136 input
+Validation flags: {}
+Segment and dwell scope: route 1616
+Segments: 29 directional keys, 6924 observations
+Segment minutes: 0.52 min, 1.66 mean, 4.43 max
+Per-segment standard deviation: 0.0s max; 0 above 1s
+Records with scheduled dwell: 0
+
+Boarding-stop service on 2026-11-30 (eligible interval statistics)
+1616 159UP, stop 1432: 303 departures
+  morning-peak: n=63, intervals=62, mean=3.81 min, SD=2.59 min, CV=0.680, wait=2.78 min
+  midday: n=87, intervals=86, mean=3.43 min, SD=2.23 min, CV=0.650, wait=2.44 min
+  evening-peak: n=62, intervals=61, mean=3.89 min, SD=2.76 min, CV=0.712, wait=2.93 min
+  off: n=91, intervals=88, mean=4.36 min, SD=3.32 min, CV=0.760, wait=3.44 min
+  service break: 2026-11-30T00:05:00+05:30 to 2026-11-30T04:20:00+05:30 (255.0 min)
+  08:00 lookup: ['08:04:00', '08:05:00', '08:10:00'], wait=4.0 min
+
+Archive SHA-256: 8eb05d9c21e7a6b42d7b49de45cb095b70ddee5b8f7716859330c9784c322f05

@@ -1,0 +1,11 @@
+Feed: delhi-buses.zip; route 1616; stop 1432; date 2026-11-30
+Cold feed preparation (disk cache may be warm):
+TransitIQ parse + index           n=   1 median=38932.1189 ms
+
+Warm indexed lookup at one stop and date with varied query times:
+TransitIQ indexed lookup          n= 200 median=  0.0160 ms  p95=  0.0331 ms
+
+Production endpoints, sequential HTTP over loopback with connection reuse:
+GET /departures                   n= 200 median=  2.9571 ms  p95=  3.8627 ms
+GET /eta                          n= 200 median=  2.9633 ms  p95=  4.0345 ms
+GET /analytics                    n= 200 median=  2.8694 ms  p95=  4.0091 ms

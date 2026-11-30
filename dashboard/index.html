@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore scheduled bus departures and waiting times from static GTFS data.">
+  <meta name="author" content="Kushar Raj Kashyap">
+  <title>TransitIQ · Bus schedule explorer</title>
+  <link rel="stylesheet" href="/assets/dashboard.css">
+  <script src="/assets/dashboard.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="/dashboard"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>TransitIQ</a>
+      <a class="docs-link" href="/docs">API docs <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <div><h1>Bus schedule explorer</h1><p>Find your next scheduled bus and see how evenly service is spaced.</p></div>
+      <span class="dataset-tag" id="dataset-tag">Loading dataset</span>
+    </div>
+    <div class="layout">
+      <aside>
+        <section class="panel filters" aria-labelledby="plan-title">
+          <h2 id="plan-title">Plan a departure</h2>
+          <form id="filters">
+            <label for="route">Route</label>
+            <select id="route" required disabled><option>Loading routes…</option></select>
+            <label for="stop">Boarding stop</label>
+            <select id="stop" required disabled><option>Select a route</option></select>
+            <div class="date-time">
+              <div><label for="date">Date</label><input id="date" type="date" required></div>
+              <div><label for="time">Local time</label><input id="time" type="time" value="08:00" required></div>
+            </div>
+            <button id="submit" type="submit" disabled>Show schedule <span aria-hidden="true">→</span></button>
+          </form>
+          <p id="controls-status" class="muted" role="status"></p>
+          <button id="retry" type="button" hidden>Reload dataset</button>
+        </section>
+        <section class="panel source" aria-labelledby="source-title">
+          <h2 id="source-title">Dataset details</h2>
+          <dl id="dataset-info"></dl>
+          <p id="dataset-credit" hidden>Data provided by <a href="https://delhi.transportstack.in/data-services">Delhi Transport Stack</a> (DTC and DIMTS).</p>
+          <p>Times come from the published timetable. Live vehicle locations and delays are unavailable.</p>
+        </section>
+      </aside>
+      <div class="results">
+        <section class="panel summary" aria-labelledby="summary-title">
+          <div class="summary-heading">
+            <div><h2 id="summary-title">Departure overview</h2><p id="selection">Select a route, stop, date and time.</p></div>
+            <span id="selection-tag" class="context-tag" hidden></span>
+          </div>
+          <p id="results-status" role="status">Loading schedule…</p>
+          <div class="metrics" id="metrics">
+            <div><span>Next scheduled bus</span><strong id="next">—</strong><small id="next-context">Local departure time</small></div>
+            <div><span>Scheduled wait</span><strong id="scheduled">—</strong><small>Until the next listed bus</small></div>
+            <div><span>Typical wait</span><strong id="expected">—</strong><small>Estimate from timetable intervals</small></div>
+          </div>
+        </section>
+        <section class="panel chart-panel" aria-labelledby="chart-title">
+          <div class="section-heading"><h2 id="chart-title">Service by hour</h2><span>Scheduled departures</span></div>
+          <p id="chart-empty" class="empty">No hourly data to display.</p>
+          <div id="chart-wrap" hidden>
+            <div id="chart" class="chart" role="group" aria-label="Departure counts for each local hour"></div>
+            <div class="axis" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+            <div class="legend"><span><i class="peak"></i>Peak hours</span><span><i></i>Other hours</span></div>
+          </div>
+        </section>
+        <div class="split">
+          <section class="panel detail" aria-labelledby="departure-title">
+            <h2 id="departure-title">Upcoming buses</h2>
+            <p id="departures-empty" class="empty">No departures to display.</p>
+            <table id="departure-table" hidden><thead><tr><th scope="col">Local time</th><th scope="col">Trip</th></tr></thead><tbody></tbody></table>
+          </section>
+          <section class="panel detail" aria-labelledby="reliability-title">
+            <h2 id="reliability-title">Schedule regularity</h2>
+            <p id="headways-empty" class="empty">No interval statistics to display.</p>
+            <table id="headway-table" hidden><thead><tr><th scope="col">Daypart</th><th scope="col">Buses/h</th><th scope="col">Gap SD</th><th scope="col">CV</th><th scope="col">Wait</th></tr></thead><tbody></tbody></table>
+            <p class="muted" id="reliability-caption" hidden>Gap SD and wait are in minutes. A lower CV means more even spacing.</p>
+            <ul id="breaks" class="breaks"></ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

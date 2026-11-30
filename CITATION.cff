@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+title: "TransitIQ: Intelligent Bus ETA & Waiting Time Estimator"
+message: If you use TransitIQ, please cite this project.
+authors:
+  - family-names: Kashyap
+    given-names: Kushar Raj
+license: MIT

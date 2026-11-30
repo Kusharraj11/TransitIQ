@@ -1,0 +1,5 @@
+PASS delhi-buses.zip badge, attribution, departure, waits, chart and reliability table
+PASS route, stop, date and time changes
+PASS out-of-coverage and API-error states without JavaScript exceptions
+PASS 390px mobile layout with no horizontal overflow
+Browser: Chromium 158.0.8127.18

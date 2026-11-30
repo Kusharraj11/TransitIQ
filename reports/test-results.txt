@@ -1,0 +1,18 @@
+................................................                         [100%]
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.14.6-final-0 _______________
+
+Name                        Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------
+app\__init__.py                 0      0      0      0   100%
+app\api\routes.py              53      0      4      0   100%
+app\core\config.py             15      0      0      0   100%
+app\main.py                    51      0      0      0   100%
+app\models\schemas.py          23      0      0      0   100%
+app\services\gtfs.py          218      2     88      3    98%   117, 140->138, 142
+app\services\headways.py       18      0      8      0   100%
+app\services\timetable.py     158      1     46      2    99%   78, 116->118
+-----------------------------------------------------------------------
+TOTAL                         536      3    146      5    99%
+Coverage HTML written to dir reports/htmlcov
+48 passed in 2.64s

@@ -1,0 +1,34 @@
+Feed: cluster (Asia/Kolkata)
+Calendar: 2022-01-01 through 2024-01-01
+Routes: 2; trips: 316; stops: 57
+Stop times: 9006 usable / 9006 input
+Validation flags: {}
+Segments: 55 directional keys, 8690 observations
+Segment minutes: 0.57 min, 2.10 mean, 5.38 max
+Per-segment standard deviation: 0.0s max; 0 above 1s
+Records with scheduled dwell: 0
+
+Boarding-stop service on 2023-06-01 (eligible interval statistics)
+5064 159UP, stop 3075: 158 departures
+  morning-peak: n=43, intervals=42, mean=5.43 min, SD=2.78 min, CV=0.512, wait=3.43 min
+  midday: n=44, intervals=43, mean=6.93 min, SD=4.37 min, CV=0.630, wait=4.84 min
+  evening-peak: n=38, intervals=37, mean=6.27 min, SD=3.82 min, CV=0.609, wait=4.30 min
+  off: n=33, intervals=31, mean=6.48 min, SD=3.33 min, CV=0.514, wait=4.10 min
+  overnight break: 2023-05-31T21:40:00+05:30 to 2023-06-01T05:14:00+05:30 (454.0 min)
+  overnight break: 2023-06-01T21:40:00+05:30 to 2023-06-02T05:14:00+05:30 (454.0 min)
+  08:00 lookup: ['08:02:00', '08:06:00', '08:10:00'], wait=2.0 min
+5530 159DOWN, stop 3654: 158 departures
+  morning-peak: n=42, intervals=41, mean=5.61 min, SD=2.75 min, CV=0.490, wait=3.48 min
+  midday: n=44, intervals=43, mean=6.77 min, SD=4.08 min, CV=0.603, wait=4.61 min
+  evening-peak: n=41, intervals=40, mean=5.80 min, SD=3.22 min, CV=0.555, wait=3.79 min
+  off: n=31, intervals=29, mean=6.83 min, SD=3.81 min, CV=0.557, wait=4.47 min
+  overnight break: 2023-05-31T22:50:00+05:30 to 2023-06-01T06:24:00+05:30 (454.0 min)
+  overnight break: 2023-06-01T22:50:00+05:30 to 2023-06-02T06:24:00+05:30 (454.0 min)
+  08:00 lookup: ['08:00:00', '08:02:00', '08:07:00'], wait=0.0 min
+
+SHA-256 (UTF-8 feed bytes with normalized LF line endings)
+  d558ff8d4b22d4e496a03012fbcaf872c8aab73ac0b959e40623b614225ea42c  calendar.txt
+  b69ff462f2b27ebf7c6e034d20f4f0d5b1ccf74ac64eb0ccce42ae9490d38778  routes.txt
+  435722cf7c3d63c59fd9998a45e123aa3dddd2a0a8f084ab9e92f91136a41949  stop_times.txt
+  edc22093a2b7a3de9576460fe3984f01ef113e2aa7ae48f7e30ef8c2d46e34d7  stops.txt
+  8a0ebd0157921264fd9d44aecc5c3ac6d51e356e6611c5ad7242751a4fb6f793  trips.txt

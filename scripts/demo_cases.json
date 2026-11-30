@@ -1,0 +1,26 @@
+{
+  "delhi-buses.zip": {
+    "trips": 80357,
+    "date": "2026-11-30",
+    "outside_date": "2024-12-31",
+    "route": "1616",
+    "reverse_route": "1615",
+    "stop": "1432",
+    "departures": ["08:04:00", "08:05:00", "08:10:00"],
+    "scheduled_wait": 4,
+    "displayed_typical_wait": "2.8 min",
+    "total_departures": 303
+  },
+  "cluster": {
+    "trips": 316,
+    "date": "2023-06-01",
+    "outside_date": "2026-11-30",
+    "route": "5064",
+    "reverse_route": "5530",
+    "stop": "3075",
+    "departures": ["08:02:00", "08:06:00", "08:10:00"],
+    "scheduled_wait": 2,
+    "displayed_typical_wait": "3.4 min",
+    "total_departures": 158
+  }
+}
