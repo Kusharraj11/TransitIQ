@@ -193,6 +193,11 @@ async function initialize() {
     dataset = info;
     showDataset(info);
     day.value = info.status === "historical" ? info.service_end : info.status === "upcoming" ? info.service_start : info.today;
+    if (info.status === "current") {
+      clock.value = new Intl.DateTimeFormat("en-GB", {
+        timeZone: info.timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+      }).format();
+    }
     setOptions(route, routes, "route_id", "No routes");
     if (routes.length) await loadStops();
     else clearResults("The dataset contains no routes.");

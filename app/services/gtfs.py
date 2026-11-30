@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime
+from functools import lru_cache
 from io import TextIOWrapper
 from pathlib import Path, PurePosixPath
 from zipfile import BadZipFile, ZipFile
@@ -104,6 +105,7 @@ class Feed:
     end: date
 
 
+@lru_cache(maxsize=8192)
 def parse_time(value: str) -> int:
     """Turn a 0–99 hour GTFS time string into service-clock seconds."""
     if not TIME.fullmatch(value):
@@ -244,7 +246,7 @@ def read_trips(rows, routes, calendar, issues):
 
 
 def read_stop_times(rows, trips, stops, frequencies, issues):
-    times = defaultdict(dict)
+    times = defaultdict(list)
     input_count = 0
     for row in rows("stop_times"):
         input_count += 1
@@ -265,16 +267,20 @@ def read_stop_times(rows, trips, stops, frequencies, issues):
         except ValueError:
             issues["invalid_or_untimed_stop_time"] += 1
             continue
-        if seq in times[trip]:
-            issues["duplicate_stop_sequence"] += 1
-            continue
-        if pickup != "0":
-            issues["non_regular_pickup"] += 1
-        times[trip][seq] = StopTime(stop, seq, arr, dep, pickup == "0")
+        times[trip].append(StopTime(stops[stop].stop_id, seq, arr, dep, pickup == "0"))
 
     cleaned = {}
     for trip_id in trips:
-        ordered = sorted(times.get(trip_id, {}).values(), key=lambda row: row.sequence)
+        # Validate one trip at a time to avoid keeping a dictionary for every stop time.
+        by_sequence = {}
+        for row in times.pop(trip_id, ()):
+            if row.sequence in by_sequence:
+                issues["duplicate_stop_sequence"] += 1
+                continue
+            if not row.pickup:
+                issues["non_regular_pickup"] += 1
+            by_sequence[row.sequence] = row
+        ordered = sorted(by_sequence.values(), key=lambda row: row.sequence)
         if not ordered:
             issues["trip_without_stop_times"] += 1
         elif any(a.departure > b.arrival for a, b in zip(ordered, ordered[1:])):

@@ -6,6 +6,8 @@ RUN python -m pip install --no-cache-dir -r requirements.txt
 COPY app app
 COPY dashboard dashboard
 COPY data/cluster data/cluster
+ARG RENDER=false
+RUN if [ "$RENDER" = "true" ]; then python -m app.services.hosted_feed; fi
 USER 10001:10001
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s \

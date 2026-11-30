@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api.routes import router
 from app.core.config import ROOT, Settings
 from app.services.gtfs import FeedError, load_feed
+from app.services.hosted_feed import install_delhi_feed
 from app.services.timetable import InvalidClock, Timetable, UnknownService
 
 LOG = logging.getLogger("uvicorn.error")
@@ -25,7 +26,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         instance.state.timetable = None
         started = perf_counter()
         try:
-            instance.state.timetable = Timetable(load_feed(config.feed, config.timezone))
+            if config.download_delhi_feed:
+                install_delhi_feed(config.feed)
+            instance.state.timetable = Timetable(
+                load_feed(config.feed, config.timezone), keep_stop_times=False,
+            )
             LOG.info(json.dumps({
                 "event": "dataset_loaded",
                 "elapsed_ms": round((perf_counter() - started) * 1000, 2),

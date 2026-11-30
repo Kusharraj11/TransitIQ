@@ -1,8 +1,9 @@
 """Build an immutable-by-convention index and answer dated schedule queries."""
 
+from array import array
 from bisect import bisect_left, bisect_right
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
 from functools import lru_cache
 from zoneinfo import ZoneInfo
@@ -66,25 +67,31 @@ def resolve_clock(day: date, clock: time, zone: ZoneInfo) -> datetime:
 class Timetable:
     """Share parsed data and bounded, thread-safe per-instance query caches."""
 
-    def __init__(self, feed: Feed):
-        self.feed = feed
-        index = defaultdict(lambda: defaultdict(list))
+    def __init__(self, feed: Feed, *, keep_stop_times: bool = True):
+        self._usable_stop_times = sum(map(len, feed.times.values()))
+        self.feed = feed if keep_stop_times else replace(feed, times={})
+        self._trip_ids = tuple(sorted(feed.trips))
+        self._trip_base = max(1, len(self._trip_ids))
+        trip_numbers = {trip_id: index for index, trip_id in enumerate(self._trip_ids)}
+        index = defaultdict(lambda: defaultdict(lambda: array("Q")))
         positions = defaultdict(dict)
         self._last_offset = 0
         for trip_id, records in feed.times.items():
             trip = feed.trips[trip_id]
+            trip_number = trip_numbers[trip_id]
             for row in records:
                 if not row.pickup:
                     continue
                 key = (trip.route_id, row.stop_id)
-                index[key][trip.service_id].append((row.departure, trip_id))
+                # One integer preserves departure order and the trip-ID tie break.
+                index[key][trip.service_id].append(row.departure * self._trip_base + trip_number)
                 order = positions[trip.route_id]
                 order[row.stop_id] = min(order.get(row.stop_id, row.sequence), row.sequence)
                 self._last_offset = max(self._last_offset, row.departure)
-        self._index = {
-            key: {service: tuple(sorted(records)) for service, records in services.items()}
-            for key, services in index.items()
-        }
+        for services in index.values():
+            for service, records in services.items():
+                services[service] = array("Q", sorted(records))
+        self._index = dict(index)
         self._route_stops = {
             route_id: tuple(
                 feed.stops[stop_id] for stop_id in sorted(order, key=lambda stop: (order[stop], stop))
@@ -137,12 +144,11 @@ class Timetable:
             for service, entries in services.items():
                 if not self.feed.calendar.active(service, service_day):
                     continue
-                lo = bisect_left(entries, (start - anchor, ""))
-                hi = bisect_left(entries, (end - anchor, ""))
-                found.extend(
-                    Departure(anchor + seconds, trip_id, service_day, seconds)
-                    for seconds, trip_id in entries[lo:hi]
-                )
+                lo = bisect_left(entries, (start - anchor) * self._trip_base)
+                hi = bisect_left(entries, (end - anchor) * self._trip_base)
+                for packed in entries[lo:hi]:
+                    seconds, trip_number = divmod(packed, self._trip_base)
+                    found.append(Departure(anchor + seconds, self._trip_ids[trip_number], service_day, seconds))
         found.sort()
         return DaySchedule(tuple(found), tuple(item.instant for item in found), start, end)
 
@@ -263,6 +269,6 @@ class Timetable:
             status=status,
             routes=len(feed.routes), stops=len(feed.stops), trips=len(feed.trips),
             input_stop_times=feed.input_stop_times,
-            usable_stop_times=sum(map(len, feed.times.values())),
+            usable_stop_times=self._usable_stop_times,
             issues=feed.issues,
         )

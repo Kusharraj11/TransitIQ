@@ -6,10 +6,16 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 const cases = require("./demo_cases.json");
 
 async function showDemo(page, url, info, demo) {
+  const currentClock = new Intl.DateTimeFormat("en-GB", {
+    timeZone: info.timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  });
+  const before = currentClock.format();
   await page.goto(url);
   await page.locator(`#dataset-tag[data-state=${info.status}]`).waitFor();
   const date = { current: info.today, historical: info.service_end, upcoming: info.service_start };
   assert.equal(await page.locator("#date").inputValue(), date[info.status]);
+  const clocks = info.status === "current" ? [before, currentClock.format()] : ["08:00"];
+  assert.ok(clocks.includes(await page.locator("#time").inputValue()));
   assert.equal(await page.locator("#dataset-credit").isVisible(), info.source === "delhi-buses.zip");
   await page.locator("#route").selectOption(demo.route);
   await page.locator("#stop").selectOption(demo.stop);

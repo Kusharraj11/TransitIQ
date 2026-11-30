@@ -1,9 +1,14 @@
+from hashlib import sha256
+from io import BytesIO
+
 from fastapi.testclient import TestClient
 import pytest
 
 from app.core import config
 from app.core.config import DEFAULT_FEED, Settings
 from app.main import create_app
+from app.services import hosted_feed
+from app.services.gtfs import FeedError
 
 PARAMS = {"route_id": "5064", "stop_id": "3075", "date": "2023-06-01", "time": "08:00", "limit": 3}
 
@@ -12,12 +17,52 @@ def test_feed_selection_prefers_local_current_snapshot(monkeypatch, tmp_path):
     current_feed = tmp_path / "delhi-buses.zip"
     monkeypatch.setattr(config, "CURRENT_FEED", current_feed)
     monkeypatch.delenv("TRANSITIQ_FEED", raising=False)
+    monkeypatch.delenv("RENDER", raising=False)
 
     assert Settings.from_env().feed == DEFAULT_FEED
     current_feed.touch()
     assert Settings.from_env().feed == current_feed.resolve()
     monkeypatch.setenv("TRANSITIQ_FEED", str(DEFAULT_FEED))
     assert Settings.from_env().feed == DEFAULT_FEED
+
+
+def test_render_selects_official_feed_without_override(monkeypatch, tmp_path):
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.delenv("TRANSITIQ_FEED", raising=False)
+    monkeypatch.setattr(config, "CURRENT_FEED", tmp_path / "local" / "delhi-buses.zip")
+    monkeypatch.setattr(config, "gettempdir", lambda: str(tmp_path))
+    settings = Settings.from_env()
+    assert settings.feed == (tmp_path / "transitiq-delhi" / "delhi-buses.zip").resolve()
+    assert settings.download_delhi_feed
+    monkeypatch.setenv("TRANSITIQ_FEED", str(DEFAULT_FEED))
+    assert Settings.from_env().feed == DEFAULT_FEED
+    assert not Settings.from_env().download_delhi_feed
+
+
+def test_official_feed_checks_hash_and_uses_pinned_mirror(monkeypatch, tmp_path):
+    contents = b"feed"
+    attempted = []
+
+    def open_feed(url, *, timeout):
+        attempted.append(url)
+        return BytesIO(b"html" if len(attempted) == 1 else contents)
+
+    monkeypatch.setattr(hosted_feed, "DELHI_FEED_SIZE", len(contents))
+    monkeypatch.setattr(hosted_feed, "DELHI_FEED_SHA256", sha256(contents).hexdigest())
+    monkeypatch.setattr(hosted_feed, "urlopen", open_feed)
+    destination = tmp_path / "feed" / "delhi-buses.zip"
+    hosted_feed.install_delhi_feed(destination)
+    hosted_feed.install_delhi_feed(destination)
+    assert destination.read_bytes() == contents
+    assert attempted == list(hosted_feed.DELHI_FEED_URLS)
+
+
+def test_official_feed_rejects_unverified_archive(monkeypatch, tmp_path):
+    monkeypatch.setattr(hosted_feed, "urlopen", lambda url, timeout: BytesIO(b"html"))
+    destination = tmp_path / "feed" / "delhi-buses.zip"
+    with pytest.raises(FeedError, match="Could not download the official Delhi archive"):
+        hosted_feed.install_delhi_feed(destination)
+    assert not destination.exists()
 
 
 @pytest.fixture(scope="module")

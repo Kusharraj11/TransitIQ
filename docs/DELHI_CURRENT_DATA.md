@@ -19,7 +19,11 @@ The ZIP passed its internal CRC checks. MobilityData reported zero GTFS specific
 
 The archive is stored at `data/delhi-current/delhi-buses.zip`. Its publisher license is beside it as `publisher-license.pdf`. The feed has its own license and attribution requirements. The ZIP and PDF are kept local and Git-ignored. [Publisher license](https://dts-backend.transportstack.in/api/document/download/5/02fde801-a396-4463-a7ba-3dab62638f68)
 
-On a clean checkout, download the pinned ZIP to that path to enable the citywide feed. To choose a different feed explicitly, set `TRANSITIQ_FEED` before startup. Without a local ZIP or explicit override, TransitIQ falls back to `data/cluster`. Docker runs with the bundled sample unless a separate feed is explicitly mounted and configured.
+On a clean checkout, download the pinned ZIP to that path to enable the citywide feed. To choose a different feed explicitly, set `TRANSITIQ_FEED` before startup. Local runs, including Docker, use `data/cluster` when no feed is installed or configured.
+
+## Render deployment
+
+With Render’s default environment and no `TRANSITIQ_FEED` override, TransitIQ downloads v32 from Delhi Transport Stack and verifies its pinned size and SHA-256. The pinned Mobility Database archive serves as a fallback. Render Docker builds prefetch the official ZIP, and Python services can prefetch it with `python -m app.services.hosted_feed` in the build command after dependency installation. The app can also download the feed at startup. The dashboard opens to the current date and time in Delhi and displays the publisher credit. [Render environment variables](https://render.com/docs/environment-variables)
 
 ## Verified in TransitIQ
 
